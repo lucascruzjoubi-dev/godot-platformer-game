@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://bhx65acdt3tq5"]
+
+[ext_resource type="Script" uid="uid://7pdy5e3s30q0" path="res://Scripts/translated_en/enemy.gd" id="1_287tu"]
+[ext_resource type="Script" uid="uid://b0kk7s35toryr" path="res://Scripts/translated_en/DamageArea.gd" id="2_287tu"]
+[ext_resource type="Texture2D" uid="uid://c5ofx2cp6yu1k" path="res://Sprites/kenney_robot-pack/PNG/Side view/robot_yellowDrive1.png" id="3_287tu"]
+[ext_resource type="Texture2D" uid="uid://cqn3du62rn2q5" path="res://Sprites/kenney_robot-pack/PNG/Side view/robot_yellowDrive2.png" id="4_0830c"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lfkbx"]
+radius = 278.0072
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_287tu"]
+size = Vector2(126, 102)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_lfkbx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_287tu")
+}],
+"loop": 1,
+"name": &"Idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_287tu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_0830c")
+}],
+"loop": 1,
+"name": &"Walking",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0830c"]
+size = Vector2(125, 102)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lfkbx"]
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = -170.0
+initial_velocity_max = 530.0
+gravity = Vector3(0, 700, 0)
+scale_min = 0.0
+scale_max = 4.0
+color = Color(0, 1, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_287tu"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_287tu"]
+gradient = SubResource("Gradient_287tu")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0830c"]
+particle_flag_disable_z = true
+spread = 180.0
+initial_velocity_min = -80.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, -60, 0)
+damping_min = 150.0
+damping_max = 250.00002
+scale_min = 8.0
+scale_max = 16.0
+color_ramp = SubResource("GradientTexture1D_287tu")
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1965250957]
+collision_layer = 4
+script = ExtResource("1_287tu")
+
+[node name="DetectionArea" type="Area2D" parent="." unique_id=2092337719]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=2004212648]
+shape = SubResource("CircleShape2D_lfkbx")
+
+[node name="FloorRay" type="RayCast2D" parent="." unique_id=1546021264]
+target_position = Vector2(0, 28)
+
+[node name="WallRay" type="RayCast2D" parent="." unique_id=913984301]
+target_position = Vector2(-20, 0)
+
+[node name="JumpCooldown" type="Timer" parent="." unique_id=331743978]
+wait_time = 0.45
+one_shot = true
+
+[node name="DamageArea" type="Area2D" parent="." unique_id=1163543703]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_287tu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageArea" unique_id=160293032]
+shape = SubResource("RectangleShape2D_287tu")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1353835360]
+position = Vector2(3.8146973e-06, 0)
+scale = Vector2(0.6847826, 0.68)
+sprite_frames = SubResource("SpriteFrames_lfkbx")
+animation = &"Idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1296518280]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_0830c")
+
+[node name="RobotExplosion" type="Node2D" parent="." unique_id=95048084]
+
+[node name="Sparks" type="GPUParticles2D" parent="RobotExplosion" unique_id=959598497]
+emitting = false
+amount = 20
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_lfkbx")
+
+[node name="SmokeAndFire" type="GPUParticles2D" parent="RobotExplosion" unique_id=46187437]
+emitting = false
+amount = 14
+amount_ratio = 0.6
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("ParticleProcessMaterial_0830c")
+
+[connection signal="body_entered" from="DetectionArea" to="." method="_on_detection_area_body_entered"]
+[connection signal="body_exited" from="DetectionArea" to="." method="_on_detection_area_body_exited"]
+[connection signal="body_entered" from="DamageArea" to="DamageArea" method="_on_body_entered"]
