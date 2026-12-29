@@ -9,7 +9,7 @@ signal changed_life(current_life: int, max_hp: int)
 @export var jump_cut_multiplier: float = 0.5 
 @export var sprint_speed := 700
 @export var release_grace_time: float = 0.1
-@export var aceleracao_de_vencimento_emprestimo: float = 1200.0
+@export var loan_maturity_acceleration: float = 1200.0
 @export var max_jumps: int = 2
 
 var is_sprinting: bool = false
@@ -21,12 +21,12 @@ var invincible: bool = false
 var grace_timer: float = 0.0
 var coyote_timer: float = 0.0
 var jump_count: int = 0
- # Called when the node enters the scene tree for the first time.
+  # Called when the node enters the scene tree for the first time.
 
 @onready var burst_dust: GPUParticles2D = $BurstDust
 @onready var invincibility_timer: Timer = $TimerInvincibility
 @onready var dust_particles: GPUParticles2D = $DustParticles
-@onready var anim: AnimationPlayer = $AnimationPlayer
+@onready var anime: AnimationPlayer = $AnimationPlayer
 
 func _ready() -> void:
 	current_life = max_hp
@@ -50,72 +50,72 @@ func heal(quantity: int) -> void:
 
 func enable_invincibility() -> void:
 	invincible = true
-	modulate.a = 0.5  # Makes the player semi-transparent as visual feedback
+	modulate.a = 0.5   # Makes the player semi-transparent as visual feedback
 	invincibility_timer.start()
 
 func to_die_for() -> void:
-	 # Reloads the current level (replace with Game Over screen if preferred)
+	  # Reloads the current level (replace with Game Over screen if preferred)
 	get_tree().call_deferred("reload_current_scene")
 
 func _on_timer_invencibilidade_timeout() -> void:
 	invincible = false
-	modulate.a = 1.0  # Restores normal opacity
+	modulate.a = 1.0   # Normal opacity restorations
 	
- # func _physics_process(delta: float) -> void:
-	 # Gravity
-	 # if tap_timer > 0:
-		 # tap_timer -= delta
-		 #
-	 # if not is_on_floor():
-		 # velocity.y += gravity * delta
-	 # Jump
-	 # if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		 # velocity.y += jump_velocity
-	 #
-	 # if Input.is_action_just_released("ui_accept") and velocity.y < 0:
-		 # velocity.y *= jump_cut_multiplier
-	 #
-	 #
-	 # #var current_speed := sprint_speed if is_sprinting else speed
-	 #
-	 # var direction := Input.get_axis("ui_left", "ui_right")
-	 # if Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("ui_right"):
-		 # if tap_timer > 0 and direction == last_direction and is_on_floor():
-			 # is_sprinting = true
-			 # grace_timer = release_grace_time
-			 # burst_dust.restart()
-		 #     else:
-			 # tap_timer = double_tap_window
-			 # last_direction = direction
-			 #
-	 # if direction != 0 and direction == last_direction:
-		 # grace_timer = release_grace_time
-	 #     else:
-		 # if direction != 0 and direction != last_direction:
-			 # is_sprinting = false
-		 # elif is_sprinting:
-			 # grace_timer -= delta
-			 # if grace_timer <= 0:
-				 # is_sprinting = false
-			 #
-	 # var target_speed := sprint_speed if is_sprinting else speed
-	 #
-	 # if direction != 0:
-		 # velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
-		 # anim.play("Walking")
-	 #     else:
-		 # velocity.x = move_toward(velocity.x, 0, acceleration * delta)
-		 # anim.play("RESET")
- #
-	 # move_and_slide()
-	 #
-	 # dust_particles.emitting = is_sprinting and is_on_floor() and abs(velocity.x) > speed
+  # func _physics_process(delta: float) -> void:
+	  # Gravity
+	  # if tap_timer > 0:
+		  # tap_timer -= delta
+		  #
+	  # if not is_on_floor():
+		  # velocity.y += gravity * delta
+	  # Jump
+	  # if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+		  # velocity.y += jump_velocity
+	  #
+	  # if Input.is_action_just_released("ui_accept") and velocity.y < 0:
+		  # velocity.y *= jump_cut_multiplier
+	  #
+	  #
+	  # #var current_speed := sprint_speed if is_sprinting else speed
+	  #
+	  # var direction := Input.get_axis("ui_left", "ui_right")
+	  # if Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("ui_right"):
+		  # if tap_timer > 0 and direction == last_direction and is_on_floor():
+			  # is_sprinting = true
+			  # grace_timer = release_grace_time
+			  # burst_dust.restart()
+		  # else:
+			  # tap_timer = double_tap_window
+			  # last_direction = direction
+			  #
+	  # if direction != 0 and direction == last_direction:
+		  # grace_timer = release_grace_time
+	  # else:
+		  # if direction != 0 and direction != last_direction:
+			  # is_sprinting = false
+		  # elif is_sprinting:
+			  # grace_timer -= delta
+			  # if grace_timer <= 0:
+				  # is_sprinting = false
+			  #
+	  # var target_speed := sprint_speed if is_sprinting else speed
+	  #
+	  # if direction != 0:
+		  # velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
+		  # anim.play("Walking")
+	  # else:
+		  # velocity.x = move_toward(velocity.x, 0, acceleration * delta)
+		  # anim.play("RESET")
+  #
+	  # move_and_slide()
+	  #
+	  # dust_particles.emitting = is_sprinting and is_on_floor() and abs(velocity.x) > speed
 
 func _physics_process(delta: float) -> void:
 	if tap_timer > 0:
 		tap_timer -= delta
 		
-	 # 1. Gravity and Coyote Time (keeps the jump working even if the animation lifts the collider)
+	  # 1. Gravity and Coyote Time (keeps the jump working even if the animation lifts the collider)
 	if is_on_floor():
 		coyote_timer = 0.15
 		jump_count = 0
@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("ui_accept") and velocity.y < 0:
 		velocity.y *= jump_cut_multiplier
 	
-	 # 3. Steering and Sprinting (Double-Tap)
+	  # 3. Steering and Sprinting (Double-Tap)
 	var direction := Input.get_axis("ui_left", "ui_right")
 	
 	if Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("ui_right"):
@@ -150,7 +150,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			tap_timer = double_tap_window
 			last_direction = pressed_dir
-	 # Double tap
+	  # Double tap
 			
 	if direction != 0 and direction == last_direction:
 		grace_timer = release_grace_time 
@@ -165,18 +165,18 @@ func _physics_process(delta: float) -> void:
 	var target_speed := sprint_speed if is_sprinting else speed
 	
 	if direction != 0:
-		velocity.x = move_toward(velocity.x, direction * target_speed, aceleracao_de_vencimento_emprestimo * delta)
+		velocity.x = move_toward(velocity.x, direction * target_speed, loan_maturity_acceleration * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0, aceleracao_de_vencimento_emprestimo * delta)
+		velocity.x = move_toward(velocity.x, 0, loan_maturity_acceleration * delta)
 
 	move_and_slide()
-		 # 4. Animation Control (only plays Walking if on the ground)
+		  # 4. Animation Control (only plays Walking if on the ground)
 	if not is_on_floor():
-		anim.play("Walking")  # Or put your jump animation here, e.g.: anim.play("Jump")
+		anime.play("Walking")   # Or put your jump animation here, e.g.: anim.play("Jump")
 	elif direction != 0:
-		anim.play("Walking")
+		anime.play("Walking")
 	else:
-		anim.play("RESET")
+		anime.play("RESET")
 	
 	
 	dust_particles.emitting = is_sprinting and is_on_floor() and abs(velocity.x) > speed

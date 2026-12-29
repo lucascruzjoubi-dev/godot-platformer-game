@@ -10,22 +10,22 @@ signal changed_life(current_life: int, max_hp: int)
 @export var jump_cut_multiplier: float = 0.5 
 @export var sprint_speed := 700
 @export var release_grace_time: float = 0.1
-@export var aceleracao_de_vencimento_emprestimo: float = 1200.0
+@export var loan_maturity_acceleration: float = 1200.0
 @export var max_jumps: int = 2
 
 @export_group("Dash")
-@export var max_charge_time: float = 1.2    # Tempo máximo segurando o mouse
-@export var min_dash_force: float = 500.0   # Força mínima ao dar só um clique
-@export var max_dash_force: float = 1150.0  # Força máxima carregada
-@export var dash_duration: float = 0.22     # Tempo em que a gravidade fica desligada no dash
-@export var air_slowdown: float = 0.15      # Câmera lenta no ar enquanto mira (0.15 = 15% da velocidade)
-@export var aim_line_length: float = 130.0  # Comprimento fixo da linha
+@export var max_charge_time: float = 1.2     # Maximum time holding the mouse
+@export var min_dash_force: float = 500.0    # Minimum force when making just one click
+@export var max_dash_force: float = 1150.0   # Maximum loaded force
+@export var dash_duration: float = 0.22      # Time in which gravity is turned off in dash
+@export var air_slowdown: float = 0.15       # Slow motion in the air while aiming (0.15 = 15% speed)
+@export var aim_line_length: float = 130.0   # Fixed line length
 @export var line_width: float = 4.0
 @export var dash_segment_length: float = 10.0
 @export var min_dash_damage: int = 1
 @export var max_dash_damage: int = 3
 
-# Charging mechanic for attacking enemies
+ # Charging mechanic for attacking enemies
 var is_charging: bool = false
 var current_charge: float = 0.0
 var dash_timer: float = 0.0
@@ -42,13 +42,13 @@ var grace_timer: float = 0.0
 var coyote_timer: float = 0.0
 var jump_count: int = 0
 var current_dash_damage: int = 1
-var hit_enemies: Array[Node2D] = [] # Evita acertar o mesmo inimigo várias vezes no mesmo dash
+var hit_enemies: Array[Node2D] = []  # Avoid hitting the same enemy multiple times in the same dash
 
 
 @onready var burst_dust: GPUParticles2D = $BurstDust
 @onready var invincibility_timer: Timer = $TimerInvincibility
 @onready var dust_particles: GPUParticles2D = $DustParticles
-@onready var anim: AnimationPlayer = $AnimationPlayer
+@onready var anime: AnimationPlayer = $AnimationPlayer
 @onready var sprite: Node2D = $VisualPivot/Sprite2D
 @onready var dash_particles: GPUParticles2D = $GPUParticles2D
 @onready var dash_hitbox: Area2D = $DashHitbox
@@ -57,6 +57,7 @@ func _ready() -> void:
 	current_life = max_hp
 	changed_life.emit(current_life, max_hp)
 	dash_hitbox.monitoring = false
+	
 	
 func take_damage(quantity: int) -> void:
 	if invincibility or is_dash_invincible:
@@ -93,15 +94,15 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and dash_timer <= 0.0:
 		can_dash = true
 
-	# 1. Inicia o carregamento ao clicar
+	 # 1. Starts loading on click
 	if Input.is_action_just_pressed("click") and can_dash and dash_timer <= 0.0:
 		is_charging = true
 		current_charge = 0.0
 		queue_redraw()
 
-	# 2. Enquanto segura o clique
+	 # 2. While holding click
 	if is_charging:
-		# Cancela com botão direito sem congelar a física
+		 # Cancel with right click without freezing physics
 		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 			is_charging = false
 			current_charge = 0.0
@@ -114,41 +115,41 @@ func _physics_process(delta: float) -> void:
 			var charge_ratio: float = current_charge / max_charge_time
 			sprite.scale = Vector2(lerp(1.0, 1.3, charge_ratio), lerp(1.0, 0.7, charge_ratio))
 			
-			# Desacelera o personagem para facilitar a mira
+			 # Slows down the character to make aiming easier
 			if not is_on_floor():
 				velocity.y = move_toward(velocity.y, gravity * air_slowdown, 2000.0 * delta)
 				velocity.x = move_toward(velocity.x, 0.0, 1500.0 * delta)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, 2000.0 * delta)
 			
-			# 3. Solta o botão e dispara o dash
+			 # 3. Release the button and trigger the dash
 			if Input.is_action_just_released("click"):
-				executar_dash()
+				run_dash()
 				is_charging = false
 				queue_redraw()
 
-	# 4. Física normal (quando NÃO está dando dash nem carregando)
+	 # 4. Normal physics (when NOT dash or charging)
 	if dash_timer > 0.0:
 		dash_timer -= delta
 		if dash_timer <= 0.0:
-			dash_hitbox.monitoring = false # Desliga o ataque quando o dash acaba
+			dash_hitbox.monitoring = false  # Turns off the attack when the dash ends
 			get_tree().create_timer(0.08).timeout.connect(func(): is_dash_invincible = false)
 	elif not is_charging:
-		processar_movimento_normal(delta)
+		process_normal_motion(delta)
 
 
 	move_and_slide()
 	dust_particles.emitting = is_sprinting and is_on_floor() and abs(velocity.x) > speed
 
-func executar_dash() -> void:
+func run_dash() -> void:
 	var charge_ratio: float = current_charge / max_charge_time
 	var dash_speed: float = lerp(min_dash_force, max_dash_force, charge_ratio)
 	var direction: Vector2 = global_position.direction_to(get_global_mouse_position())
 	
-	# Calcula o dano proporcional à carga (arredondado para inteiro)
+	 # Calculates damage proportional to load (rounded to integer)
 	current_dash_damage = roundi(lerp(float(min_dash_damage), float(max_dash_damage), charge_ratio))
 	hit_enemies.clear()
-	dash_hitbox.monitoring = true # Liga a área de ataque
+	dash_hitbox.monitoring = true  # Connects the attack area
 	
 	velocity = direction * dash_speed
 	dash_timer = dash_duration
@@ -162,14 +163,14 @@ func executar_dash() -> void:
 	var tween = create_tween()
 	tween.tween_property(sprite, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC)
 	
-	is_dash_invincible = true # Ativa invencibilidade durante o ataque
+	is_dash_invincible = true  # Activates invincibility during attack
 	dash_hitbox.monitoring = true
 	
 	velocity = direction * dash_speed
 	dash_timer = dash_duration
 	can_dash = false
 	
-func processar_movimento_normal(delta: float) -> void:
+func process_normal_motion(delta: float) -> void:
 	if is_on_floor():
 		coyote_timer = 0.15
 		jump_count = 0
@@ -216,25 +217,25 @@ func processar_movimento_normal(delta: float) -> void:
 	var target_speed := sprint_speed if is_sprinting else speed
 	
 	if direction != 0:
-		velocity.x = move_toward(velocity.x, direction * target_speed, aceleracao_de_vencimento_emprestimo * delta)
+		velocity.x = move_toward(velocity.x, direction * target_speed, loan_maturity_acceleration * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0, aceleracao_de_vencimento_emprestimo * delta)
+		velocity.x = move_toward(velocity.x, 0, loan_maturity_acceleration * delta)
 		
 	if not is_on_floor():
-		anim.play("Walking")
+		anime.play("Walking")
 	elif direction != 0:
-		anim.play("Walking")
+		anime.play("Walking")
 	else:
-		anim.play("RESET")
+		anime.play("RESET")
 
 func _draw() -> void:
 	if is_charging:
 		var charge_ratio: float = current_charge / max_charge_time
-		var dir: Vector2 = to_local(get_global_mouse_position()).normalized()
+		var say: Vector2 = to_local(get_global_mouse_position()).normalized()
 		var line_color: Color = Color.WHITE.lerp(Color.RED, charge_ratio)
-		var end_pos: Vector2 = dir * aim_line_length
+		var end_pos: Vector2 = say * aim_line_length
 		
-		draw_dashed_line(dir * 16.0, end_pos, line_color, line_width, dash_segment_length, true)
+		draw_dashed_line(say * 16.0, end_pos, line_color, line_width, dash_segment_length, true)
 		draw_circle(end_pos, 15.0, line_color)
 
 
@@ -245,4 +246,4 @@ func _on_dash_hitbox_body_entered(body: Node2D) -> void:
 	if body.has_method("take_damage"):
 		body.take_damage(current_dash_damage)
 		hit_enemies.append(body)
-		can_dash = true # Bônus: reseta o dash no ar se acertar um inimigo!
+		can_dash = true  # Bonus: resets mid-air dash if you hit an enemy!

@@ -6,10 +6,10 @@ extends CanvasLayer
 @onready var hearts_container: HBoxContainer = %HeartContainer
 
 func _on_player_changed_health(current_life: int, max_hp: int) -> void:
-	 # 1. Ensures that there are sufficient supports (Control) for maximum life
+	  # 1. Ensures that there are sufficient supports (Control) for maximum life
 	while hearts_container.get_child_count() < max_hp:
 		var support := Control.new()
-		support.custom_minimum_size = Vector2(32, 32)  # Adjust to the size you used to wear
+		support.custom_minimum_size = Vector2(32, 32)   # Adjust to the size you used to wear
 		
 		var icon := TextureRect.new()
 		icon.name = "Icon"
@@ -20,7 +20,7 @@ func _on_player_changed_health(current_life: int, max_hp: int) -> void:
 		support.add_child(icon)
 		hearts_container.add_child(support)
 	
-	 # 2. Updates the textures and triggers the animation if health is lost.
+	  # 2. Updates the textures and triggers the animation if health is lost.
 	var supports = hearts_container.get_children()
 	for i in range(supports.size()):
 		var support = supports[i]
@@ -34,28 +34,28 @@ func _on_player_changed_health(current_life: int, max_hp: int) -> void:
 			if it_should_have_been_full:
 				icon.texture = full_heart_texture
 			else:
-				 # It only cheers up if the heart was full and has just become empty
+				  # It only cheers up if the heart was full and has just become empty
 				if it_was_full:
 					animate_damage(icon)
 				else:
 					icon.texture = empty_heart_texture
 
 func animate_damage(icon: TextureRect) -> void:
-	 # Overexposed white flash
-	var tween_flash = create_tween()
+	  # Overexposed white flash
+	var teen_flash = create_tween()
 	icon.self_modulate = Color(5.0, 5.0, 5.0, 1.0)
-	tween_flash.tween_property(icon, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
+	teen_flash.tween_property(icon, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
 	
-	 # Lateral shake
+	  # Side shake
 	var tween_shake = create_tween()
 	var gallow = 4.0
-	var time = 0.04
-	tween_shake.tween_property(icon, "position:x", gallow, time)
-	tween_shake.tween_property(icon, "position:x", -gallow, time)
-	tween_shake.tween_property(icon, "position:x", gallow * 0.5, time)
-	tween_shake.tween_property(icon, "position:x", -gallow * 0.5, time)
-	tween_shake.tween_property(icon, "position:x", 0.0, time)
+	var team = 0.04
+	tween_shake.tween_property(icon, "position:x", gallow, team)
+	tween_shake.tween_property(icon, "position:x", -gallow, team)
+	tween_shake.tween_property(icon, "position:x", gallow * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", -gallow * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", 0.0, team)
 	
-	 # Switch to the empty heart texture when the shaking stops
+	  # Switch to the empty heart texture when the shaking stops
 	await tween_shake.finished
 	icon.texture = empty_heart_texture

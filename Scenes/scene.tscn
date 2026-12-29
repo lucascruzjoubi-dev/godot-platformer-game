@@ -348,6 +348,22 @@ sources/27 = SubResource("TileSetAtlasSource_x3nmd")
 
 [node name="Node2D" type="Node2D" unique_id=385498283]
 
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1621083221]
+script = ExtResource("10_buk4p")
+full_heart_texture = ExtResource("11_l6eeu")
+empty_heart_texture = ExtResource("12_qmfo1")
+
+[node name="HeartContainer" type="HBoxContainer" parent="HUD" unique_id=1516986077]
+unique_name_in_owner = true
+texture_filter = 6
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 30.0
+offset_bottom = 30.0
+theme_override_constants/separation = 6
+alignment = 1
+metadata/_edit_use_anchors_ = true
+
 [node name="Node2D" type="Node2D" parent="." unique_id=2030028319]
 position = Vector2(-67, 74)
 
@@ -416,22 +432,6 @@ position = Vector2(472.00003, 70.000046)
 scale = Vector2(3.105469, 1.828125)
 texture = ExtResource("9_l6eeu")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1621083221]
-script = ExtResource("10_buk4p")
-full_heart_texture = ExtResource("11_l6eeu")
-empty_heart_texture = ExtResource("12_qmfo1")
-
-[node name="HeartContainer" type="HBoxContainer" parent="HUD" unique_id=1516986077]
-unique_name_in_owner = true
-texture_filter = 6
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 30.0
-offset_bottom = 30.0
-theme_override_constants/separation = 6
-alignment = 1
-metadata/_edit_use_anchors_ = true
-
 [node name="CharacterBody2D" parent="." unique_id=2104406246 instance=ExtResource("4_whhj2")]
 metadata/_edit_lock_ = true
 
@@ -441,3 +441,5 @@ tile_set = SubResource("TileSet_lfkbx")
 
 [node name="CharacterBody2D2" parent="." unique_id=1965250957 instance=ExtResource("4_fecrr")]
 position = Vector2(2691, 336)
+
+[connection signal="changed_life" from="CharacterBody2D" to="HUD" method="_on_player_changed_health"]

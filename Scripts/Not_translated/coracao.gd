@@ -1,35 +1,35 @@
 extends Control
 
-@onready var icone: TextureRect = $Icone
-var esta_cheio: bool = true
+@onready var icon: TextureRect = $Icone
+var it_s_full: bool = true
 
-func perder_vida() -> void:
-	if not esta_cheio:
+func lose_life() -> void:
+	if not it_s_full:
 		return
-	esta_cheio = false
+	it_s_full = false
 	
-	icone.pivot_offset = icone.size / 2.0
+	icon.pivot_offset = icon.size / 2.0
 	
-	# Flash branco estourado
-	var tween_flash = create_tween()
-	icone.self_modulate = Color(5.0, 5.0, 5.0, 1.0)
-	tween_flash.tween_property(icone, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
+	 # White flash burst
+	var teen_flash = create_tween()
+	icon.self_modulate = Color(5.0, 5.0, 5.0, 1.0)
+	teen_flash.tween_property(icon, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
 	
-	# Tremida lateral no filho (não afeta o HBoxContainer)
+	 # Side jitter in child (does not affect HBoxContainer)
 	var tween_shake = create_tween()
-	var forca = 4.0
-	var tempo = 0.04
-	tween_shake.tween_property(icone, "position:x", forca, tempo)
-	tween_shake.tween_property(icone, "position:x", -forca, tempo)
-	tween_shake.tween_property(icone, "position:x", forca * 0.5, tempo)
-	tween_shake.tween_property(icone, "position:x", -forca * 0.5, tempo)
-	tween_shake.tween_property(icone, "position:x", 0.0, tempo)
+	var gallows = 4.0
+	var team = 0.04
+	tween_shake.tween_property(icon, "position:x", gallows, team)
+	tween_shake.tween_property(icon, "position:x", -gallows, team)
+	tween_shake.tween_property(icon, "position:x", gallows * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", -gallows * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", 0.0, team)
 	
-	# Escurece no final para indicar coração perdido
+	 # Darkens at the end to indicate lost heart
 	await tween_shake.finished
-	icone.self_modulate = Color(0.25, 0.25, 0.25, 0.6)
+	icon.self_modulate = Color(0.25, 0.25, 0.25, 0.6)
 
-func restaurar_vida() -> void:
-	esta_cheio = true
-	icone.self_modulate = Color(1.0, 1.0, 1.0, 1.0)
-	icone.position = Vector2.ZERO
+func restore_life() -> void:
+	it_s_full = true
+	icon.self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+	icon.position = Vector2.ZERO
