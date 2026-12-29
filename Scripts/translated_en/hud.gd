@@ -3,7 +3,7 @@ extends CanvasLayer
 @export var full_heart_texture: Texture2D
 @export var empty_heart_texture: Texture2D
 
-@onready var hearts_container: HBoxContainer = %ContainerCoracoes
+@onready var hearts_container: HBoxContainer = %HeartContainer
 
 func _on_player_changed_health(current_life: int, max_hp: int) -> void:
 	 # 1. Ensures that there are sufficient supports (Control) for maximum life
