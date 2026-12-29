@@ -11,9 +11,12 @@ config_version=5
 [application]
 
 config/name="platformer_godot2D"
-run/main_scene="uid://d0sibemcmvmcy"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://Sprites/icon.svg"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/auto_translator/plugin.cfg")
 
 [input]
 
