@@ -7,12 +7,14 @@ enum State { IDLE, CHASE }
 @export var jump_velocity := -360.0
 @export var distance_stopping := 18.0
 @export var max_hp: int = 3
+@export var knockback_force := Vector2(300.0, -200.0) # Empurrão mais curto que o do player
 
 var state: State = State.IDLE
 var direction := 0.0   # It starts at 0 so that it remains in IDLE
 var target: CharacterBody2D = null
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var current_hp: int
+var knockback_timer := 0.0
 
 @onready var floor_ray: RayCast2D = $FloorRay
 @onready var wall_ray: RayCast2D = $WallRay
@@ -41,6 +43,13 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, chase_speed * 6.0 * delta)
 		State.CHASE:
 			_chase_logic()
+			
+	if knockback_timer > 0:
+		knockback_timer -= delta
+		velocity.x = move_toward(velocity.x, 0, 600.0 * delta)
+	else:
+		# AQUI dentro fica o seu código normal de patrulha e perseguição do inimigo
+		pass
 
 	_update_animation_and_facing()
 	move_and_slide()
@@ -79,7 +88,7 @@ func _on_detection_area_body_exited(body: Node2D) -> void:
 		target = null
 		state = State.IDLE
 		
-func take_damage(quantity: int) -> void:
+func take_damage(quantity: int, attacker_position: Vector2 = Vector2.ZERO) -> void:
 	current_hp -= quantity
 	apply_wiggle()
 	
@@ -89,7 +98,18 @@ func take_damage(quantity: int) -> void:
 	
 	if current_hp <= 0:
 		die()
-		
+		return
+
+	# Aplica o knockback no inimigo
+	if attacker_position != Vector2.ZERO:
+		var knockback_dir = sign(global_position.x - attacker_position.x)
+		if knockback_dir == 0:
+			knockback_dir = -1
+			
+		velocity.x = knockback_dir * knockback_force.x
+		velocity.y = knockback_force.y
+		knockback_timer = 0.15 # Pausa a IA de perseguição por 0.15s durante o impacto
+
 func die() -> void:
 	 # 1. Unlinks the group from the explosion to continue running after the robot disappears
 	robot_explosion.reparent(get_parent())

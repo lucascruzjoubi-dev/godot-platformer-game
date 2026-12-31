@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://cx6plssd0kqdg"]
 
+[ext_resource type="PackedScene" uid="uid://1yucwbkvf4t6" path="res://Scenes/goal.tscn" id="1_3ffap"]
 [ext_resource type="Texture2D" uid="uid://ck6rxbqdcgyxh" path="res://Sprites/kenney_background-elements/PNG/cloud2.png" id="2_wuo62"]
 [ext_resource type="Texture2D" uid="uid://dfa0ywt2v4ri1" path="res://Sprites/kenney_background-elements/PNG/cloud3.png" id="3_j7iix"]
 [ext_resource type="PackedScene" uid="uid://bhx65acdt3tq5" path="res://Scenes/enemy.tscn" id="4_fecrr"]
@@ -348,6 +349,10 @@ sources/27 = SubResource("TileSetAtlasSource_x3nmd")
 
 [node name="Node2D" type="Node2D" unique_id=385498283]
 
+[node name="Goal" parent="." unique_id=1136226875 instance=ExtResource("1_3ffap")]
+position = Vector2(5812, 518)
+scale = Vector2(2, 2)
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1621083221]
 script = ExtResource("10_buk4p")
 full_heart_texture = ExtResource("11_l6eeu")
@@ -363,6 +368,56 @@ offset_bottom = 30.0
 theme_override_constants/separation = 6
 alignment = 1
 metadata/_edit_use_anchors_ = true
+
+[node name="VictoryScreen" type="Control" parent="HUD" unique_id=1869698192]
+process_mode = 3
+visible = false
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_lock_ = true
+
+[node name="Label" type="Label" parent="HUD/VictoryScreen" unique_id=1207375487]
+z_index = 1
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 1
+offset_left = 405.0
+offset_top = 257.0
+offset_right = 685.0
+offset_bottom = 363.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 30
+text = "Level Complete"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="HUD/VictoryScreen" unique_id=1191203185]
+z_index = 1
+custom_minimum_size = Vector2(200, 50)
+clip_contents = true
+layout_mode = 0
+offset_left = 445.0
+offset_top = 387.0
+offset_right = 645.0
+offset_bottom = 437.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+text = "Play again"
+
+[node name="ColorRect" type="ColorRect" parent="HUD/VictoryScreen" unique_id=995482445]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6117647)
+metadata/_edit_lock_ = true
 
 [node name="Node2D" type="Node2D" parent="." unique_id=2030028319]
 position = Vector2(-67, 74)
@@ -441,5 +496,9 @@ tile_set = SubResource("TileSet_lfkbx")
 
 [node name="CharacterBody2D2" parent="." unique_id=1965250957 instance=ExtResource("4_fecrr")]
 position = Vector2(2691, 336)
+metadata/_edit_lock_ = true
 
+[connection signal="level_completed" from="Goal" to="HUD" method="_on_goal_level_completed"]
+[connection signal="pressed" from="HUD/VictoryScreen/Button" to="HUD" method="_on_button_pressed"]
+[connection signal="pressed" from="HUD/VictoryScreen/Button" to="HUD" method="_on_restart_button_pressed"]
 [connection signal="changed_life" from="CharacterBody2D" to="HUD" method="_on_player_changed_health"]

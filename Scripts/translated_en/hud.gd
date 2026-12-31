@@ -59,3 +59,14 @@ func animate_damage(icon: TextureRect) -> void:
 	  # Switch to the empty heart texture when the shaking stops
 	await tween_shake.finished
 	icon.texture = empty_heart_texture
+
+@onready var victory_screen = $VictoryScreen
+
+func _on_goal_level_completed() -> void:
+	victory_screen.visible = true
+	get_tree().paused = true
+
+func _on_button_pressed() -> void:
+	print("Botão clicado!")
+	get_tree().paused = false
+	get_tree().reload_current_scene()

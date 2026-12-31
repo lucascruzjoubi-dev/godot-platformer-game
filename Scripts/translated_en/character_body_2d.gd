@@ -25,6 +25,10 @@ signal changed_life(current_life: int, max_hp: int)
 @export var min_dash_damage: int = 1
 @export var max_dash_damage: int = 3
 
+@export var knockback_force := Vector2(300.0, -250.0) # Empurra para trás e um pouco para cima
+@export var invulnerability_duration := 1.0
+
+
  # Charging mechanic for attacking enemies
 var is_charging: bool = false
 var current_charge: float = 0.0
@@ -43,7 +47,8 @@ var coyote_timer: float = 0.0
 var jump_count: int = 0
 var current_dash_damage: int = 1
 var hit_enemies: Array[Node2D] = []  # Avoid hitting the same enemy multiple times in the same dash
-
+var is_invulnerable := false
+var knockback_timer := 0.0
 
 @onready var burst_dust: GPUParticles2D = $BurstDust
 @onready var invincibility_timer: Timer = $TimerInvincibility
@@ -59,17 +64,27 @@ func _ready() -> void:
 	dash_hitbox.monitoring = false
 	
 	
-func take_damage(quantity: int) -> void:
+func take_damage(quantity: int, attacker_position: Vector2) -> void:
 	if invincibility or is_dash_invincible:
 		return
 	
 	current_life = clamp(current_life - quantity, 0, max_hp)
 	changed_life.emit(current_life, max_hp)
 	
+	var knockback_dir = sign(global_position.x - attacker_position.x)
+	if knockback_dir == 0:
+		knockback_dir = -1 # Valor padrão caso estejam exatamente no mesmo X
+	
+	velocity.x = knockback_dir * knockback_force.x
+	velocity.y = knockback_force.y
+	knockback_timer = 0.2
+	
 	if current_life <= 0:
 		to_die_for()
 	else:
 		enable_invincibility()
+		
+	start_invulnerability()
 
 func heal(quantity: int) -> void:
 	current_life = clamp(current_life + quantity, 0, max_hp)
@@ -93,6 +108,15 @@ func _physics_process(delta: float) -> void:
 
 	if is_on_floor() and dash_timer <= 0.0:
 		can_dash = true
+		
+	
+	if knockback_timer > 0:
+		knockback_timer -= delta
+		velocity.x = move_toward(velocity.x, 0, 800 * delta)
+	else:
+		# Coloque aqui o seu código normal de andar, correr e pular
+		process_normal_motion(delta)
+
 
 	 # 1. Starts loading on click
 	if Input.is_action_just_pressed("click") and can_dash and dash_timer <= 0.0:
@@ -244,6 +268,19 @@ func _on_dash_hitbox_body_entered(body: Node2D) -> void:
 		return
 	
 	if body.has_method("take_damage"):
-		body.take_damage(current_dash_damage)
+		body.take_damage(current_dash_damage, global_position)
 		hit_enemies.append(body)
 		can_dash = true  # Bonus: resets mid-air dash if you hit an enemy!
+
+
+func start_invulnerability() -> void:
+	is_invulnerable = true
+	
+	# Faz o sprite piscar usando Tween
+	var tween = create_tween().set_loops(int(invulnerability_duration / 0.2))
+	tween.tween_property(sprite, "modulate:a", 0.3, 0.1) # Fica semi-transparente
+	tween.tween_property(sprite, "modulate:a", 1.0, 0.1) # Volta ao normal
+	
+	await get_tree().create_timer(invulnerability_duration).timeout
+	is_invulnerable = false
+	sprite.modulate.a = 1.0 # Garante que termine visível
