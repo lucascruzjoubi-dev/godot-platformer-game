@@ -7,10 +7,10 @@ enum State { IDLE, CHASE }
 @export var jump_velocity := -360.0
 @export var distance_stopping := 18.0
 @export var max_hp: int = 3
-@export var knockback_force := Vector2(300.0, -200.0) # Empurrão mais curto que o do player
+@export var knockback_force := Vector2(300.0, -200.0)  # Shorter push than the player
 
 var state: State = State.IDLE
-var direction := 0.0   # It starts at 0 so that it remains in IDLE
+var direction := 0.0    # It starts at 0 so that it remains in IDLE
 var target: CharacterBody2D = null
 var gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var current_hp: int
@@ -27,7 +27,7 @@ var knockback_timer := 0.0
 
 func _ready() -> void:
 	current_hp = max_hp
-	  # Ensures that there is no duplicate connection if you have already connected through the editor
+	   # Ensures that there is no duplicate connection if you have already connected through the editor
 	if not detection_area.body_entered.is_connected(_on_detection_area_body_entered):
 		detection_area.body_entered.connect(_on_detection_area_body_entered)
 	if not detection_area.body_exited.is_connected(_on_detection_area_body_exited):
@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 		knockback_timer -= delta
 		velocity.x = move_toward(velocity.x, 0, 600.0 * delta)
 	else:
-		# AQUI dentro fica o seu código normal de patrulha e perseguição do inimigo
+		 # HERE is your normal enemy patrol and pursuit code
 		pass
 
 	_update_animation_and_facing()
@@ -71,7 +71,7 @@ func _chase_logic() -> void:
 
 func _update_animation_and_facing() -> void:
 	if direction != 0.0:
-		sprite.flip_h = direction < 0.0   # Change to > 0.0 if the original sprite is facing left
+		sprite.flip_h = direction < 0.0    # Change to > 0.0 if the original sprite is facing left
 		floor_ray.position.x = abs(floor_ray.position.x) * direction
 		wall_ray.target_position.x = abs(wall_ray.target_position.x) * direction
 		sprite.play("Walking")
@@ -100,7 +100,7 @@ func take_damage(quantity: int, attacker_position: Vector2 = Vector2.ZERO) -> vo
 		die()
 		return
 
-	# Aplica o knockback no inimigo
+	 # Applies knockback to the enemy
 	if attacker_position != Vector2.ZERO:
 		var knockback_dir = sign(global_position.x - attacker_position.x)
 		if knockback_dir == 0:
@@ -108,24 +108,24 @@ func take_damage(quantity: int, attacker_position: Vector2 = Vector2.ZERO) -> vo
 			
 		velocity.x = knockback_dir * knockback_force.x
 		velocity.y = knockback_force.y
-		knockback_timer = 0.15 # Pausa a IA de perseguição por 0.15s durante o impacto
+		knockback_timer = 0.15  # Pauses chase AI for 0.15s on impact
 
 func die() -> void:
-	 # 1. Unlinks the group from the explosion to continue running after the robot disappears
+	  # 1. Unlinks the group from the explosion to continue running after the robot disappears
 	robot_explosion.reparent(get_parent())
 	robot_explosion.global_position = global_position
 	
-	 # 2. Fires sparks and smoke together
+	  # 2. Fires sparks and smokes together
 	sparks.emitting = true
 	smoke_and_fire.emitting = true
 	
-	 # 3. Clears the memory burst node when the (longer) smoke is over
+	  # 3. Clears the memory burst node when the (longer) smoke is over
 	smoke_and_fire.finished.connect(robot_explosion.queue_free)
 
-	queue_free()  # Removes the enemy from the scene
+	queue_free()   # Remove the enemy from the scene
 	
 func apply_wiggle() -> void:
-	sprite.modulate = Color(2.5, 0.5, 0.5)  # Short circuit red/orange glow
+	sprite.modulate = Color(2.5, 0.5, 0.5)   # Short circuit red/orange glow
 	var tween := create_tween()
 	
 	tween.tween_property(sprite, "position:x", 6.0, 0.04)

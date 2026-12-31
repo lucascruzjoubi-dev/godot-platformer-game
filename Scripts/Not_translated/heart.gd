@@ -10,22 +10,22 @@ func lose_life() -> void:
 	
 	icon.pivot_offset = icon.size / 2.0
 	
-	 # White flash burst
+	  # White flash burst
 	var teen_flash = create_tween()
 	icon.self_modulate = Color(5.0, 5.0, 5.0, 1.0)
 	teen_flash.tween_property(icon, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15)
 	
-	 # Side jitter in child (does not affect HBoxContainer)
+	  # Side jitter in child (does not affect HBoxContainer)
 	var tween_shake = create_tween()
-	var gallows = 4.0
+	var Strenght = 4.0
 	var team = 0.04
-	tween_shake.tween_property(icon, "position:x", gallows, team)
-	tween_shake.tween_property(icon, "position:x", -gallows, team)
-	tween_shake.tween_property(icon, "position:x", gallows * 0.5, team)
-	tween_shake.tween_property(icon, "position:x", -gallows * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", Strenght, team)
+	tween_shake.tween_property(icon, "position:x", -Strenght, team)
+	tween_shake.tween_property(icon, "position:x", Strenght * 0.5, team)
+	tween_shake.tween_property(icon, "position:x", -Strenght * 0.5, team)
 	tween_shake.tween_property(icon, "position:x", 0.0, team)
 	
-	 # Darkens at the end to indicate lost heart
+	  # Darkens at the end to indicate lost heart
 	await tween_shake.finished
 	icon.self_modulate = Color(0.25, 0.25, 0.25, 0.6)
 
